@@ -1,0 +1,31 @@
+{
+  "name": "pasador-sesiones",
+  "displayName": "Pasador de sesiones de Claude",
+  "description": "Alt+Q: siguiente columna. Alt+W: siguiente en la columna. Shift retrocede.",
+  "version": "0.7.1",
+  "publisher": "local",
+  "license": "UNLICENSED",
+  "repository": { "type": "git", "url": "https://github.com/samuelcaceres/session_selector" },
+  "files": ["extension.js"],
+  "engines": {
+    "vscode": "^1.141.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      { "command": "pasador.siguiente", "title": "Pasador: siguiente columna" },
+      { "command": "pasador.anterior", "title": "Pasador: columna anterior" },
+      { "command": "pasador.siguienteDentro", "title": "Pasador: siguiente en la columna" },
+      { "command": "pasador.anteriorDentro", "title": "Pasador: anterior en la columna" }
+    ],
+    "keybindings": [
+      { "command": "pasador.siguiente", "key": "alt+q" },
+      { "command": "pasador.anterior", "key": "alt+shift+q" },
+      { "command": "pasador.siguienteDentro", "key": "alt+w" },
+      { "command": "pasador.anteriorDentro", "key": "alt+shift+w" }
+    ]
+  }
+}
