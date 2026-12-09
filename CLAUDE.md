@@ -16,9 +16,10 @@ No edites los scripts para que pasen: si algo falla, contá el error tal como sa
 
 ## Si cambiás el código
 
-- No uses `claude-vscode.focus`, `focusFirstEditorGroup` ni `focusSecondEditorGroup` y los demás: los dos rompían el
-  salto (el README explica por qué). Para moverse entre columnas, `focusNextGroup`/`focusPreviousGroup`, y dentro de
-  la columna, `openEditorAtIndex`.
+- No uses `claude-vscode.focus`, `focusFirstEditorGroup` ni `focusSecondEditorGroup` y los demás, ni
+  `focusNextGroup`/`focusPreviousGroup`: rompen el salto o cruzan a ventanas separadas (el README explica por qué).
+  Para moverse entre columnas, `focusRightGroup`/`focusLeftGroup` con vuelta al otro extremo, y dentro de la columna,
+  `openEditorAtIndex`.
 - Las teclas pasan por `enFila`, para que dos toques rápidos no se pisen.
 - Probalo con el modo de prueba (README → «Modo de prueba») y revisá el Output «Pasador» antes de dar algo por hecho.
 - Subí `version`, regenerá `dist/` con `npx @vscode/vsce package --out dist/` y dejá un solo `.vsix`.

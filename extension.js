@@ -33,17 +33,29 @@ async function ciclarDentro(dir) {
   actualizarBarra();
 }
 
+const vcActiva = () => vscode.window.tabGroups.activeTabGroup?.viewColumn;
+
+async function mover(cmd) {
+  const antes = vcActiva();
+  await vscode.commands.executeCommand(cmd);
+  return vcActiva() !== antes;
+}
+
+// Izquierda/derecha se mueven por la grilla de la ventana actual, así que nunca saltan
+// a una ventana separada (focusNextGroup sí cruza de ventana).
 async function ciclarColumna(dir) {
   const total = vscode.window.tabGroups.all.length;
   if (total < 2) return;
-  const cmd = dir > 0
-    ? 'workbench.action.focusNextGroup'
-    : 'workbench.action.focusPreviousGroup';
-  const vcInicio = vscode.window.tabGroups.activeTabGroup?.viewColumn;
+  const [ida, vuelta] = dir > 0
+    ? ['workbench.action.focusRightGroup', 'workbench.action.focusLeftGroup']
+    : ['workbench.action.focusLeftGroup', 'workbench.action.focusRightGroup'];
+  const vcInicio = vcActiva();
   for (let i = 0; i < total; i++) {
-    await vscode.commands.executeCommand(cmd);
+    if (!await mover(ida)) {
+      for (let j = 0; j < total && await mover(vuelta); j++);
+    }
     const ag = vscode.window.tabGroups.activeTabGroup;
-    if (!ag || ag.viewColumn === vcInicio) continue;
+    if (!ag || ag.viewColumn === vcInicio) return;
     if (ag.tabs.some(esClaude)) {
       if (!esClaude(ag.activeTab)) {
         const ti = ag.tabs.findIndex(esClaude);
@@ -107,9 +119,12 @@ function iniciarPrueba(ctx, acciones) {
       const ordenes = fs.readFileSync(archivo, 'utf8').split(/\s+/).filter(Boolean);
       fs.unlinkSync(archivo);
       for (const o of ordenes) {
-        if (!acciones[o]) { log.appendLine(`prueba: orden desconocida ${o}`); continue; }
+        const comando = /^cmd:((workbench\.action|claude-vscode\.editor)\.[\w.]+)$/.exec(o)?.[1];
+        if (!acciones[o] && !comando) { log.appendLine(`prueba: orden desconocida ${o}`); continue; }
         const antes = estadoActual();
-        await acciones[o]();
+        try {
+          await (comando ? vscode.commands.executeCommand(comando) : acciones[o]());
+        } catch (e) { log.appendLine(`prueba: ${o} falló: ${e.message}`); }
         await dormir(800);
         log.appendLine(`prueba: ${o}  ${antes} → ${estadoActual()}`);
       }
@@ -140,6 +155,18 @@ function activate(ctx) {
       await vscode.window.showTextDocument(doc, { preview: true, viewColumn: vscode.ViewColumn.Active });
     },
     cerrar: () => vscode.commands.executeCommand('workbench.action.revertAndCloseActiveEditor'),
+    grupos: async () => {
+      for (const g of vscode.window.tabGroups.all)
+        log.appendLine(`grupos: vc=${g.viewColumn} activo=${g.isActive} claude=${g.tabs.filter(esClaude).length} visible="${g.activeTab?.label}"`);
+    },
+    recorrerNext: async () => {
+      const pasos = [vcActiva()];
+      for (let i = 0; i < vscode.window.tabGroups.all.length; i++) {
+        await vscode.commands.executeCommand('workbench.action.focusNextGroup');
+        pasos.push(vcActiva());
+      }
+      log.appendLine('recorrerNext: ' + pasos.join(' → '));
+    },
   };
   ctx.subscriptions.push(
     log, barra,

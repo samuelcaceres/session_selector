@@ -2,7 +2,7 @@
   "name": "pasador-sesiones",
   "displayName": "Pasador de sesiones de Claude",
   "description": "Alt+Q: siguiente columna. Alt+W: siguiente en la columna. Shift retrocede.",
-  "version": "0.7.1",
+  "version": "0.8.1",
   "publisher": "local",
   "license": "UNLICENSED",
   "repository": { "type": "git", "url": "https://github.com/samuelcaceres/session_selector" },

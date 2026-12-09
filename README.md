@@ -19,6 +19,14 @@ En la barra de abajo de VS Code se ven todos los chats abiertos, en orden de col
 
 Al hacer clic en la barra se pasa a la columna siguiente.
 
+## Varias ventanas
+
+Si sacás pestañas a otra ventana («Mover a nueva ventana»), cada ventana se recorre por separado: Alt+Q no salta a
+otra ventana. Para pasar de ventana usá Alt+Tab.
+
+La barra de abajo sí muestra los chats de todas las ventanas juntos, porque VS Code no informa a qué ventana pertenece
+cada columna.
+
 ## Requisitos
 
 - VS Code 1.141 o más nuevo.
@@ -90,15 +98,22 @@ Borrá el `.vsix` viejo de `dist/` para que quede uno solo.
 ### Por qué no usa `claude-vscode.focus`
 
 Ese comando de la extensión de Claude no enfoca la pestaña visible, sino el último chat que la extensión recuerda.
-Con varias columnas te devolvía a la de origen. El Pasador solo muestra la pestaña (`focusNextGroup` /
+Con varias columnas te devolvía a la de origen. El Pasador solo muestra la pestaña (`focusRightGroup` / `focusLeftGroup` /
 `openEditorAtIndex`) y el chat de Claude, al recibir el foco, devuelve solo el cursor a su caja de texto.
+
+### Por qué no usa `focusNextGroup`
+
+Recorre las columnas de **todas** las ventanas, incluidas las separadas. `focusRightGroup` y `focusLeftGroup` se mueven
+por la grilla de la ventana actual; al llegar al borde, el Pasador vuelve al otro extremo.
 
 ### Modo de prueba
 
 Si existe la carpeta `~/.cache/pasador-prueba/` al abrir VS Code, el Pasador lee órdenes del archivo
 `~/.cache/pasador-prueba/orden` (separadas por espacios) y anota en el Output el antes y el después de cada una.
 Órdenes: `siguiente`, `anterior`, `siguienteDentro`, `anteriorDentro`, `rapido` (dos Alt+Q seguidos), `archivo`
-(abre un documento temporal en la columna activa) y `cerrar` (lo cierra sin guardar).
+(abre un documento temporal en la columna activa), `cerrar` (cierra la pestaña activa sin guardar), `grupos` (lista
+todas las columnas) y `recorrerNext` (muestra por dónde pasa `focusNextGroup`). También acepta `cmd:<comando>` para
+comandos `workbench.action.*` y `claude-vscode.editor.*`, por ejemplo `cmd:workbench.action.moveEditorGroupToNewWindow`.
 
 ```bash
 mkdir -p ~/.cache/pasador-prueba     # y recargar la ventana
